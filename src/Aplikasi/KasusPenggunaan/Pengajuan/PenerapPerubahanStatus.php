@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aplikasi\KasusPenggunaan\Pengajuan;
 
+use Aplikasi\KasusPenggunaan\Notifikasi\BuatNotifikasi;
 use Aplikasi\Kontrak\PengelolaTransaksi;
 use Domain\Entitas\Pengguna;
 use Domain\Entitas\PengajuanLayanan;
@@ -22,6 +23,7 @@ final class PenerapPerubahanStatus
         private readonly RepositoriPengajuan $repositoriPengajuan,
         private readonly RepositoriRiwayatStatus $repositoriRiwayatStatus,
         private readonly PengelolaTransaksi $pengelolaTransaksi,
+        private readonly BuatNotifikasi $buatNotifikasi,
     ) {
     }
 
@@ -57,6 +59,8 @@ final class PenerapPerubahanStatus
                 $aksi->statusTujuan(),
                 $catatan,
             ));
+            // Notifikasi dibuat dalam transaksi yang sama: status berubah berarti pemberitahuannya ikut tersimpan.
+            $this->buatNotifikasi->jalankan($aksi, $pengajuan, $pelaku);
         });
     }
 }

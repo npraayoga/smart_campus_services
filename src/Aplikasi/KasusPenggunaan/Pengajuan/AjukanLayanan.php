@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aplikasi\KasusPenggunaan\Pengajuan;
 
 use Aplikasi\Data\DataPengajuanBaru;
+use Aplikasi\KasusPenggunaan\Notifikasi\BuatNotifikasi;
 use Aplikasi\Kontrak\PembuatKodeTiket;
 use Aplikasi\Kontrak\PengelolaTransaksi;
 use Aplikasi\Kontrak\PenyimpananBerkas;
@@ -14,6 +15,7 @@ use Domain\Entitas\Lampiran;
 use Domain\Entitas\Pengguna;
 use Domain\Entitas\PengajuanLayanan;
 use Domain\Entitas\RiwayatStatus;
+use Domain\NilaiEnum\AksiPengajuan;
 use Domain\NilaiEnum\StatusPengajuan;
 use Domain\Pengecualian\AksesDitolak;
 use Domain\Repositori\RepositoriJenisLayanan;
@@ -33,6 +35,7 @@ final class AjukanLayanan
         private readonly PengelolaTransaksi $pengelolaTransaksi,
         private readonly PembuatKodeTiket $pembuatKodeTiket,
         private readonly PemeriksaLampiran $pemeriksaLampiran,
+        private readonly BuatNotifikasi $buatNotifikasi,
     ) {
     }
 
@@ -68,6 +71,7 @@ final class AjukanLayanan
                     $jalurTersimpan[] = $jalur;
                     $this->repositoriLampiran->simpan(new Lampiran(null, $idPengajuan, $berkas->namaAsli, $jalur, $berkas->ukuran, $daftarTipe[$urutan]));
                 }
+                $this->buatNotifikasi->jalankan(AksiPengajuan::AJUKAN, $pengajuan, $pelaku);
             });
         } catch (Throwable $galat) {
             // Transaksi dibatalkan; berkas yang sempat tersimpan dibersihkan agar tidak menjadi sampah.

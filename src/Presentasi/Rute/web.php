@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Presentasi\Pengendali\PengendaliAdminPengajuan;
 use Presentasi\Pengendali\PengendaliApi;
 use Presentasi\Pengendali\PengendaliAutentikasi;
+use Presentasi\Pengendali\PengendaliNotifikasi;
 use Presentasi\Pengendali\PengendaliPersetujuan;
 use Presentasi\Pengendali\PengendaliBeranda;
 use Presentasi\Pengendali\PengendaliContoh;
@@ -79,6 +80,15 @@ return static function (Penghubung $penghubung): void {
 
     // API JSON untuk JavaScript (polling)
     $penghubung->daftarkan('GET', '/api/pengajuan/{id}/status', PengendaliApi::class, 'statusPengajuan', $masuk);
+    $penghubung->daftarkan('GET', '/api/notifikasi', PengendaliApi::class, 'notifikasiBaru', $masuk);
+    $penghubung->daftarkan('GET', '/api/notifikasi/terbaru', PengendaliApi::class, 'notifikasiTerbaru', $masuk);
+    $penghubung->daftarkan('POST', '/api/notifikasi/baca-semua', PengendaliApi::class, 'bacaSemuaNotifikasi', $masukPost);
+    $penghubung->daftarkan('POST', '/api/notifikasi/{id}/baca', PengendaliApi::class, 'bacaNotifikasi', $masukPost);
+
+    // Notifikasi (halaman)
+    $penghubung->daftarkan('GET', '/notifikasi', PengendaliNotifikasi::class, 'daftar', $masuk);
+    $penghubung->daftarkan('GET', '/notifikasi/{id}/buka', PengendaliNotifikasi::class, 'buka', $masuk);
+    $penghubung->daftarkan('POST', '/notifikasi/baca-semua', PengendaliNotifikasi::class, 'bacaSemua', $masukPost);
 
     // Persetujuan oleh Dosen penyetuju
     $dosen = ['masuk', 'peran:dosen'];

@@ -22,7 +22,6 @@ final class PengendaliContoh
             'judulHalaman' => 'Contoh Komponen',
             'menuAktif' => 'dashboard',
             'pengguna' => ['nama' => 'Pengguna Contoh', 'peran' => $peran],
-            'jumlahNotifikasi' => 3,
         ], 'aplikasi');
     }
 }

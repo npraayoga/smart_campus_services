@@ -17,10 +17,13 @@ enum AksiPengajuan: string
     case SETUJUI = 'setujui';
     case TOLAK_PERSETUJUAN = 'tolak_persetujuan';
     case BATALKAN = 'batalkan';
+    /** Pembuatan pengajuan baru. Tidak pernah muncul sebagai tindakan lanjutan pada pengajuan yang sudah ada. */
+    case AJUKAN = 'ajukan';
 
     public function statusTujuan(): StatusPengajuan
     {
         return match ($this) {
+            self::AJUKAN => StatusPengajuan::DIAJUKAN,
             self::VERIFIKASI => StatusPengajuan::DIVERIFIKASI,
             self::DISPOSISI => StatusPengajuan::MENUNGGU_PERSETUJUAN,
             self::PROSES, self::SETUJUI => StatusPengajuan::DIPROSES,
@@ -35,7 +38,7 @@ enum AksiPengajuan: string
     {
         return match ($this) {
             self::SETUJUI, self::TOLAK_PERSETUJUAN => 'penyetuju',
-            self::BATALKAN => 'pemilik',
+            self::BATALKAN, self::AJUKAN => 'pemilik',
             default => 'admin',
         };
     }

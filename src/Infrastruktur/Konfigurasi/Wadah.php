@@ -17,7 +17,17 @@ use Aplikasi\KasusPenggunaan\Pengajuan\AjukanLayanan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDaftarPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDetailPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilLampiranUntukUnduh;
+use Aplikasi\KasusPenggunaan\Notifikasi\AmbilDaftarNotifikasi;
+use Aplikasi\KasusPenggunaan\Notifikasi\AmbilNotifikasiBaru;
+use Aplikasi\KasusPenggunaan\Notifikasi\AmbilRingkasanNotifikasi;
+use Aplikasi\KasusPenggunaan\Notifikasi\BuatNotifikasi;
+use Aplikasi\KasusPenggunaan\Notifikasi\TandaiNotifikasiDibaca;
+use Aplikasi\KasusPenggunaan\Notifikasi\TandaiSemuaNotifikasiDibaca;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilStatusPengajuan;
+use Domain\Repositori\RepositoriNotifikasi;
+use Infrastruktur\Repositori\RepositoriNotifikasiMySQL;
+use Presentasi\Pengendali\PengendaliNotifikasi;
+use Presentasi\Sesi\PenyediaRingkasanNotifikasi;
 use Aplikasi\KasusPenggunaan\Pengajuan\BatalkanPengajuan;
 use Presentasi\Pengendali\PengendaliApi;
 use Aplikasi\KasusPenggunaan\Pengajuan\DisposisikanKeDosen;
@@ -165,6 +175,7 @@ final class Wadah
                     $this->pengelolaTransaksi(),
                     new PembuatKodeTiketMySQL($this->koneksi()),
                     new PemeriksaLampiran($this->penyimpananBerkas()),
+                    $this->buatNotifikasi(),
                 ),
                 new AmbilDetailPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus(), $this->repositoriLampiran()),
                 new BatalkanPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
@@ -186,6 +197,18 @@ final class Wadah
             PengendaliApi::class => new PengendaliApi(
                 $this->penggunaSaatIni(),
                 new AmbilStatusPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus()),
+                new AmbilNotifikasiBaru($this->repositoriNotifikasi()),
+                new AmbilDaftarNotifikasi($this->repositoriNotifikasi()),
+                new AmbilRingkasanNotifikasi($this->repositoriNotifikasi()),
+                new TandaiNotifikasiDibaca($this->repositoriNotifikasi()),
+                new TandaiSemuaNotifikasiDibaca($this->repositoriNotifikasi()),
+                $this->pengendaliGalat(),
+            ),
+            PengendaliNotifikasi::class => new PengendaliNotifikasi(
+                $this->penggunaSaatIni(),
+                new AmbilDaftarNotifikasi($this->repositoriNotifikasi()),
+                new TandaiNotifikasiDibaca($this->repositoriNotifikasi()),
+                new TandaiSemuaNotifikasiDibaca($this->repositoriNotifikasi()),
                 $this->pengendaliGalat(),
             ),
             PengendaliPersetujuan::class => new PengendaliPersetujuan(
@@ -227,13 +250,32 @@ final class Wadah
         return $this->bersama[RepositoriPengguna::class] ??= new RepositoriPenggunaMySQL($this->koneksi());
     }
 
+    public function penyediaRingkasanNotifikasi(): PenyediaRingkasanNotifikasi
+    {
+        return $this->bersama[PenyediaRingkasanNotifikasi::class] ??= new PenyediaRingkasanNotifikasi(
+            $this->penggunaSaatIni(),
+            new AmbilRingkasanNotifikasi($this->repositoriNotifikasi()),
+        );
+    }
+
     private function penerapPerubahanStatus(): PenerapPerubahanStatus
     {
         return $this->bersama[PenerapPerubahanStatus::class] ??= new PenerapPerubahanStatus(
             $this->repositoriPengajuan(),
             $this->repositoriRiwayatStatus(),
             $this->pengelolaTransaksi(),
+            $this->buatNotifikasi(),
         );
+    }
+
+    private function buatNotifikasi(): BuatNotifikasi
+    {
+        return $this->bersama[BuatNotifikasi::class] ??= new BuatNotifikasi($this->repositoriNotifikasi(), $this->repositoriPengguna());
+    }
+
+    private function repositoriNotifikasi(): RepositoriNotifikasi
+    {
+        return $this->bersama[RepositoriNotifikasi::class] ??= new RepositoriNotifikasiMySQL($this->koneksi());
     }
 
     private function repositoriJenisLayanan(): RepositoriJenisLayanan

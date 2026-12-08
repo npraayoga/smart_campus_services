@@ -9,9 +9,10 @@ use Presentasi\Tampilan\Penampil;
 /** @var string $judulHalaman */
 /** @var string $menuAktif kunci menu yang sedang dibuka */
 /** @var array{nama: string, peran: string} $pengguna */
-/** @var int $jumlahNotifikasi */
+/** @var callable|null $ringkasanNotifikasi mengembalikan RingkasanNotifikasi (jumlah belum dibaca dan penanda terakhir) */
 $menuAktif ??= '';
-$jumlahNotifikasi ??= 0;
+$ringkasan = isset($ringkasanNotifikasi) ? $ringkasanNotifikasi() : new \Aplikasi\Data\RingkasanNotifikasi(0, 0);
+$jumlahNotifikasi = $ringkasan->belumDibaca;
 require __DIR__ . '/kepala.php';
 ?>
 <body>
@@ -58,10 +59,22 @@ require __DIR__ . '/kepala.php';
                     <?= $ikon('menu', 24) ?>
                 </button>
                 <h1><?= $aman($judulHalaman) ?></h1>
-                <a class="tombol tombol-ikon tombol-lonceng" href="/notifikasi" aria-label="Notifikasi">
-                    <?= $ikon('notifikasi', 24) ?>
-                    <span class="penghitung-notifikasi" id="penghitung-notifikasi"<?= $jumlahNotifikasi > 0 ? '' : ' hidden' ?>><?= $aman($jumlahNotifikasi) ?></span>
-                </a>
+                <div class="menu-notifikasi" id="menu-notifikasi" data-id-terakhir="<?= $aman($ringkasan->idTerakhir) ?>">
+                    <a class="tombol tombol-ikon tombol-lonceng" id="tombol-lonceng" href="/notifikasi"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="panel-notifikasi"
+                        aria-label="Notifikasi, <?= $aman($jumlahNotifikasi) ?> belum dibaca">
+                        <?= $ikon('notifikasi', 24) ?>
+                        <span class="penghitung-notifikasi" id="penghitung-notifikasi"<?= $jumlahNotifikasi > 0 ? '' : ' hidden' ?>><?= $jumlahNotifikasi > 99 ? '99+' : $aman($jumlahNotifikasi) ?></span>
+                    </a>
+                    <div class="panel-notifikasi" id="panel-notifikasi" role="region" aria-label="Notifikasi terbaru" hidden>
+                        <div class="kepala-panel-notifikasi">
+                            <strong>Notifikasi</strong>
+                            <button type="button" class="tombol-teks" data-baca-semua>Tandai semua dibaca</button>
+                        </div>
+                        <div id="isi-panel-notifikasi" class="isi-panel-notifikasi"></div>
+                        <a class="lihat-semua-notifikasi" href="/notifikasi">Lihat semua notifikasi</a>
+                    </div>
+                </div>
             </header>
             <main id="konten" class="konten">
                 <?= Penampil::komponen('pesan_kilat') ?>
@@ -70,8 +83,12 @@ require __DIR__ . '/kepala.php';
         </div>
     </div>
     <div id="wadah-toast" class="wadah-toast" aria-live="polite"></div>
+    <script src="/aset/js/klienApi.js" defer></script>
     <script src="/aset/js/laciMenu.js" defer></script>
     <script src="/aset/js/toast.js" defer></script>
+    <script src="/aset/js/notifikasi.js" defer></script>
+    <script src="/aset/js/panelNotifikasi.js" defer></script>
+    <script src="/aset/js/tandaiNotifikasi.js" defer></script>
     <script src="/aset/js/dialogKonfirmasi.js" defer></script>
     <script src="/aset/js/validasiFormulir.js" defer></script>
     <script src="/aset/js/pollingStatus.js" defer></script>

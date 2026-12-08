@@ -54,6 +54,8 @@ try {
         'tokenCsrf' => static fn (): string => $wadah->tokenCsrf()->ambil(),
         'pengguna' => static fn (): ?array => $wadah->penggunaSaatIni()->untukTampilan(),
         'pesanKilat' => static fn (): array => PesanKilat::ambilSemua(),
+        // Objek yang dapat dipanggil, bukan Closure: query lonceng hanya jalan di halaman yang memakai tata letak aplikasi.
+        'ringkasanNotifikasi' => $wadah->penyediaRingkasanNotifikasi(),
     ]);
 
     $penghubung = new Penghubung();
