@@ -59,6 +59,13 @@
 .pesan-galat { font-size: 14px; color: var(--warna-bahaya-teks); font-weight: 500; }
 .pesan-galat:empty { display: none; }
 
+.kolom-isian input[type="file"] { padding: var(--jarak-2); cursor: pointer; }
+.kolom-isian input[type="file"]::file-selector-button {
+  min-height: 32px; margin-right: var(--jarak-3); padding: 0 var(--jarak-3);
+  border: 1px solid var(--warna-garis-tegas); border-radius: 8px;
+  background: var(--warna-netral-lembut); color: var(--warna-teks); font: inherit; font-weight: 600; cursor: pointer;
+}
+
 /* ---------- Kartu ---------- */
 .kartu {
   background: var(--warna-permukaan);
@@ -228,6 +235,19 @@
 .paginasi { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--jarak-4); }
 .pesan-kilat { margin-bottom: var(--jarak-5); }
 
+/* ---------- Rincian, lampiran, dan kotak centang ---------- */
+.daftar-rincian { display: grid; gap: var(--jarak-4); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: var(--jarak-4) 0 0; }
+.daftar-rincian dt { font-size: 14px; color: var(--warna-teks-redup); }
+.daftar-rincian dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.daftar-lampiran { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jarak-2); }
+.daftar-lampiran a { overflow-wrap: anywhere; }
+.kolom-centang { display: flex; align-items: flex-start; gap: var(--jarak-3); }
+.kolom-centang input { width: 24px; height: 24px; margin: 10px 0 0; accent-color: var(--warna-pink); flex: none; }
+.kolom-centang label { font-weight: 600; display: block; min-height: var(--tinggi-kontrol); padding-top: 9px; }
+.kolom-centang label + .teks-bantuan { display: block; margin-top: -8px; }
+.bilah-filter-pengajuan { grid-template-columns: 2fr 1fr 1fr auto; }
+@media (max-width: 719px) { .bilah-filter-pengajuan { grid-template-columns: 1fr; } }
+
 /* ---------- Indikator memuat ---------- */
 .pemuat {
   display: inline-block; width: 20px; height: 20px;
@@ -235,3 +255,6 @@
   border-radius: 50%; animation: putar .8s linear infinite;
 }
 @keyframes putar { to { transform: rotate(360deg); } }
+
+/* Nomor tiket tidak dipotong ke baris baru. */
+.tabel td[data-label="Nomor tiket"] { white-space: nowrap; }

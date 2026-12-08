@@ -5,7 +5,34 @@ declare(strict_types=1);
 namespace Infrastruktur\Konfigurasi;
 
 use Aplikasi\Kontrak\PembatasPercobaanLogin;
+use Aplikasi\Kontrak\PengelolaTransaksi;
 use Aplikasi\Kontrak\PenghashKataSandi;
+use Aplikasi\Kontrak\PenyimpananBerkas;
+use Aplikasi\KasusPenggunaan\JenisLayanan\AmbilDaftarJenisLayanan;
+use Aplikasi\KasusPenggunaan\JenisLayanan\AmbilJenisLayanan;
+use Aplikasi\KasusPenggunaan\JenisLayanan\AmbilJenisLayananAktif;
+use Aplikasi\KasusPenggunaan\JenisLayanan\TambahJenisLayanan;
+use Aplikasi\KasusPenggunaan\JenisLayanan\UbahJenisLayanan;
+use Aplikasi\KasusPenggunaan\Pengajuan\AjukanLayanan;
+use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDaftarPengajuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDetailPengajuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\AmbilLampiranUntukUnduh;
+use Aplikasi\KasusPenggunaan\Pengajuan\BatalkanPengajuan;
+use Aplikasi\Validasi\PemeriksaDataJenisLayanan;
+use Aplikasi\Validasi\PemeriksaLampiran;
+use Domain\Repositori\RepositoriJenisLayanan;
+use Domain\Repositori\RepositoriLampiran;
+use Domain\Repositori\RepositoriPengajuan;
+use Domain\Repositori\RepositoriRiwayatStatus;
+use Infrastruktur\BasisData\PengelolaTransaksiPdo;
+use Infrastruktur\Berkas\PenyimpananBerkasLokal;
+use Infrastruktur\Repositori\PembuatKodeTiketMySQL;
+use Infrastruktur\Repositori\RepositoriJenisLayananMySQL;
+use Infrastruktur\Repositori\RepositoriLampiranMySQL;
+use Infrastruktur\Repositori\RepositoriPengajuanMySQL;
+use Infrastruktur\Repositori\RepositoriRiwayatStatusMySQL;
+use Presentasi\Pengendali\PengendaliJenisLayanan;
+use Presentasi\Pengendali\PengendaliPengajuan;
 use Aplikasi\KasusPenggunaan\Autentikasi\LoginPengguna;
 use Aplikasi\KasusPenggunaan\Autentikasi\LogoutPengguna;
 use Aplikasi\KasusPenggunaan\Autentikasi\RegistrasiMahasiswa;
@@ -49,8 +76,10 @@ final class Wadah
     /** @var array<string, object> */
     private array $bersama = [];
 
-    public function __construct(private readonly Konfigurasi $konfigurasi)
-    {
+    public function __construct(
+        private readonly Konfigurasi $konfigurasi,
+        private readonly string $akarProyek,
+    ) {
     }
 
     public function pengelolaSesi(): PengelolaSesiPhp
@@ -103,6 +132,32 @@ final class Wadah
                 new ResetKataSandi($this->repositoriPengguna(), $this->penghashKataSandi()),
                 $this->pengendaliGalat(),
             ),
+            PengendaliJenisLayanan::class => new PengendaliJenisLayanan(
+                new AmbilDaftarJenisLayanan($this->repositoriJenisLayanan()),
+                new AmbilJenisLayanan($this->repositoriJenisLayanan()),
+                new TambahJenisLayanan($this->repositoriJenisLayanan(), new PemeriksaDataJenisLayanan()),
+                new UbahJenisLayanan($this->repositoriJenisLayanan(), new PemeriksaDataJenisLayanan()),
+                $this->pengendaliGalat(),
+            ),
+            PengendaliPengajuan::class => new PengendaliPengajuan(
+                $this->penggunaSaatIni(),
+                new AmbilDaftarPengajuan($this->repositoriPengajuan()),
+                new AmbilJenisLayananAktif($this->repositoriJenisLayanan()),
+                new AjukanLayanan(
+                    $this->repositoriPengajuan(),
+                    $this->repositoriJenisLayanan(),
+                    $this->repositoriRiwayatStatus(),
+                    $this->repositoriLampiran(),
+                    $this->penyimpananBerkas(),
+                    $this->pengelolaTransaksi(),
+                    new PembuatKodeTiketMySQL($this->koneksi()),
+                    new PemeriksaLampiran($this->penyimpananBerkas()),
+                ),
+                new AmbilDetailPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus(), $this->repositoriLampiran()),
+                new BatalkanPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus(), $this->pengelolaTransaksi()),
+                new AmbilLampiranUntukUnduh($this->repositoriPengajuan(), $this->repositoriLampiran(), $this->penyimpananBerkas()),
+                $this->pengendaliGalat(),
+            ),
             default => throw new InvalidArgumentException("Pengendali tidak dikenal: {$namaClass}"),
         };
     }
@@ -134,6 +189,36 @@ final class Wadah
     private function repositoriPengguna(): RepositoriPengguna
     {
         return $this->bersama[RepositoriPengguna::class] ??= new RepositoriPenggunaMySQL($this->koneksi());
+    }
+
+    private function repositoriJenisLayanan(): RepositoriJenisLayanan
+    {
+        return $this->bersama[RepositoriJenisLayanan::class] ??= new RepositoriJenisLayananMySQL($this->koneksi());
+    }
+
+    private function repositoriPengajuan(): RepositoriPengajuan
+    {
+        return $this->bersama[RepositoriPengajuan::class] ??= new RepositoriPengajuanMySQL($this->koneksi());
+    }
+
+    private function repositoriRiwayatStatus(): RepositoriRiwayatStatus
+    {
+        return $this->bersama[RepositoriRiwayatStatus::class] ??= new RepositoriRiwayatStatusMySQL($this->koneksi());
+    }
+
+    private function repositoriLampiran(): RepositoriLampiran
+    {
+        return $this->bersama[RepositoriLampiran::class] ??= new RepositoriLampiranMySQL($this->koneksi());
+    }
+
+    private function penyimpananBerkas(): PenyimpananBerkas
+    {
+        return $this->bersama[PenyimpananBerkas::class] ??= new PenyimpananBerkasLokal($this->akarProyek . '/penyimpanan/unggahan');
+    }
+
+    private function pengelolaTransaksi(): PengelolaTransaksi
+    {
+        return $this->bersama[PengelolaTransaksi::class] ??= new PengelolaTransaksiPdo($this->koneksi());
     }
 
     private function penghashKataSandi(): PenghashKataSandi

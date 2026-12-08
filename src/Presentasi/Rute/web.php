@@ -6,6 +6,8 @@ use Presentasi\Pengendali\PengendaliAutentikasi;
 use Presentasi\Pengendali\PengendaliBeranda;
 use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Pengendali\PengendaliDashboard;
+use Presentasi\Pengendali\PengendaliJenisLayanan;
+use Presentasi\Pengendali\PengendaliPengajuan;
 use Presentasi\Pengendali\PengendaliPengguna;
 use Presentasi\Pengendali\PengendaliProfil;
 use Presentasi\Rute\Penghubung;
@@ -46,4 +48,21 @@ return static function (Penghubung $penghubung): void {
     $penghubung->daftarkan('POST', '/admin/pengguna/{id}', PengendaliPengguna::class, 'ubah', $adminPost);
     $penghubung->daftarkan('POST', '/admin/pengguna/{id}/status', PengendaliPengguna::class, 'aturStatus', $adminPost);
     $penghubung->daftarkan('POST', '/admin/pengguna/{id}/reset-kata-sandi', PengendaliPengguna::class, 'resetKataSandi', $adminPost);
+
+    // Katalog jenis layanan (Admin)
+    $penghubung->daftarkan('GET', '/admin/jenis-layanan', PengendaliJenisLayanan::class, 'daftar', $admin);
+    $penghubung->daftarkan('GET', '/admin/jenis-layanan/tambah', PengendaliJenisLayanan::class, 'formTambah', $admin);
+    $penghubung->daftarkan('POST', '/admin/jenis-layanan', PengendaliJenisLayanan::class, 'tambah', $adminPost);
+    $penghubung->daftarkan('GET', '/admin/jenis-layanan/{id}/ubah', PengendaliJenisLayanan::class, 'formUbah', $admin);
+    $penghubung->daftarkan('POST', '/admin/jenis-layanan/{id}', PengendaliJenisLayanan::class, 'ubah', $adminPost);
+
+    // Pengajuan layanan: daftar dan formulir untuk Mahasiswa dan Dosen; detail juga untuk Admin dan dosen penyetuju
+    $pengaju = ['masuk', 'peran:mahasiswa,dosen'];
+    $pengajuPost = ['csrf', 'masuk', 'peran:mahasiswa,dosen'];
+    $penghubung->daftarkan('GET', '/pengajuan', PengendaliPengajuan::class, 'daftar', $pengaju);
+    $penghubung->daftarkan('GET', '/pengajuan/buat', PengendaliPengajuan::class, 'formBuat', $pengaju);
+    $penghubung->daftarkan('POST', '/pengajuan', PengendaliPengajuan::class, 'simpan', $pengajuPost);
+    $penghubung->daftarkan('GET', '/pengajuan/{id}', PengendaliPengajuan::class, 'detail', $masuk);
+    $penghubung->daftarkan('POST', '/pengajuan/{id}/batal', PengendaliPengajuan::class, 'batalkan', $pengajuPost);
+    $penghubung->daftarkan('GET', '/pengajuan/{id}/lampiran/{idLampiran}', PengendaliPengajuan::class, 'unduhLampiran', $masuk);
 };

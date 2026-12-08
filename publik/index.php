@@ -33,9 +33,9 @@ if (is_file(AKAR_PROYEK . '/vendor/autoload.php')) {
 
 $konfigurasi = Konfigurasi::muat(AKAR_PROYEK . '/.env');
 date_default_timezone_set($konfigurasi->ambil('ZONA_WAKTU', 'Asia/Jakarta'));
-$mode_debug = $konfigurasi->ambilBoolean('APLIKASI_DEBUG', false);
+$modeDebug = $konfigurasi->ambilBoolean('APLIKASI_DEBUG', false);
 
-ini_set('display_errors', $mode_debug ? '1' : '0');
+ini_set('display_errors', $modeDebug ? '1' : '0');
 ini_set('log_errors', '1');
 ini_set('error_log', AKAR_PROYEK . '/penyimpanan/log/php-error.log');
 error_reporting(E_ALL);
@@ -44,7 +44,7 @@ $dataTampilanDasar = ['namaAplikasi' => $konfigurasi->ambil('APLIKASI_NAMA', 'Sm
 Penampil::aturDataBersama($dataTampilanDasar);
 
 try {
-    $wadah = new Wadah($konfigurasi);
+    $wadah = new Wadah($konfigurasi, AKAR_PROYEK);
     $wadah->pengelolaSesi()->mulai();
 
     // Nilai berupa fungsi dihitung hanya saat tampilan membutuhkannya.
@@ -70,6 +70,6 @@ try {
     // Halaman galat tidak boleh bergantung pada basis data atau sesi yang mungkin sedang bermasalah.
     Penampil::aturDataBersama($dataTampilanDasar);
     Penampil::tampilkan('galat/500', [
-        'pesan' => $mode_debug ? $galat->getMessage() : null,
+        'pesan' => $modeDebug ? $galat->getMessage() : null,
     ]);
 }

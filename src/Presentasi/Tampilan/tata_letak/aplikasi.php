@@ -74,6 +74,8 @@ require __DIR__ . '/kepala.php';
     <script src="/aset/js/toast.js" defer></script>
     <script src="/aset/js/dialogKonfirmasi.js" defer></script>
     <script src="/aset/js/validasiFormulir.js" defer></script>
+    <script src="/aset/js/validasiLampiran.js" defer></script>
+    <script src="/aset/js/keteranganJenisLayanan.js" defer></script>
     <script src="/aset/js/cegahKirimGanda.js" defer></script>
 </body>
 </html>
