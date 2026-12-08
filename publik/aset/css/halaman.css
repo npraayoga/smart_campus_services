@@ -1,0 +1,85 @@
+/* Tata letak halaman: sidebar, bilah atas, konten, dan halaman tamu. */
+
+.aplikasi { min-height: 100vh; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 60;
+  width: var(--lebar-sidebar);
+  display: flex; flex-direction: column;
+  background: var(--warna-permukaan);
+  border-right: 1px solid var(--warna-garis);
+  transform: translateX(-100%);
+  transition: transform var(--transisi);
+}
+.sidebar.terbuka { transform: none; box-shadow: var(--bayangan-melayang); }
+
+.sidebar-latar { position: fixed; inset: 0; z-index: 50; background: rgba(42, 37, 40, .45); }
+
+.logo { display: flex; align-items: center; gap: var(--jarak-3); padding: var(--jarak-4) var(--jarak-5); height: var(--tinggi-bilah-atas); color: var(--warna-teks); text-decoration: none; font-weight: 600; }
+.logo .tanda { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--warna-pink-lembut); color: var(--warna-pink-teks); }
+
+.menu { list-style: none; margin: 0; padding: var(--jarak-2) var(--jarak-3); flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--jarak-1); }
+.menu a {
+  display: flex; align-items: center; gap: var(--jarak-3);
+  min-height: var(--tinggi-kontrol); padding: 0 var(--jarak-3);
+  border-radius: var(--radius-kontrol);
+  color: var(--warna-teks); text-decoration: none; font-weight: 500;
+  transition: background-color var(--transisi), color var(--transisi);
+}
+.menu a:hover { background: var(--warna-netral-lembut); color: var(--warna-teks); }
+.menu a[aria-current="page"] { background: var(--warna-pink-lembut); color: var(--warna-pink-teks); font-weight: 600; }
+
+.profil-sidebar { padding: var(--jarak-4); border-top: 1px solid var(--warna-garis); display: flex; flex-direction: column; gap: var(--jarak-3); }
+.profil-sidebar .nama { font-weight: 600; overflow-wrap: anywhere; }
+.profil-sidebar .peran { font-size: 14px; color: var(--warna-teks-redup); }
+
+/* ---------- Area utama dan bilah atas ---------- */
+.area-utama { min-width: 0; }
+
+.bilah-atas {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: var(--jarak-3);
+  height: var(--tinggi-bilah-atas); padding: 0 var(--jarak-4);
+  background: rgba(251, 248, 246, .96);
+  border-bottom: 1px solid var(--warna-garis);
+}
+.bilah-atas h1 { flex: 1; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tombol-lonceng { position: relative; text-decoration: none; }
+.penghitung-notifikasi {
+  position: absolute; top: 2px; right: 0;
+  min-width: 20px; height: 20px; padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 999px; background: var(--warna-pink); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1;
+}
+.penghitung-notifikasi[hidden] { display: none; }
+
+.konten { max-width: var(--lebar-konten); margin: 0 auto; padding: var(--jarak-5) var(--jarak-4) var(--jarak-7); }
+.kepala-halaman { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jarak-3); margin-bottom: var(--jarak-5); }
+
+.grid-dua { display: grid; gap: var(--jarak-4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+@media (min-width: 1024px) {
+  .sidebar { transform: none; }
+  .sidebar.terbuka { box-shadow: none; }
+  .sidebar-latar, .tombol-menu { display: none !important; }
+  .area-utama { margin-left: var(--lebar-sidebar); }
+  .bilah-atas { padding: 0 var(--jarak-6); }
+  .konten { padding: var(--jarak-6) var(--jarak-6) var(--jarak-7); }
+}
+
+/* ---------- Halaman tamu (login, registrasi, galat) ---------- */
+.halaman-tamu { min-height: 100vh; display: grid; place-items: center; padding: var(--jarak-4); }
+.kartu-tamu {
+  width: min(440px, 100%);
+  background: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayangan-kartu);
+  padding: var(--jarak-6) var(--jarak-5);
+  display: flex; flex-direction: column; gap: var(--jarak-5);
+}
+.kartu-tamu .merek { display: flex; flex-direction: column; align-items: center; gap: var(--jarak-2); text-align: center; }
+.kartu-tamu .merek .tanda { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--warna-pink-lembut); color: var(--warna-pink-teks); }

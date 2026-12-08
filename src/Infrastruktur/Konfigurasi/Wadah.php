@@ -9,6 +9,7 @@ use Infrastruktur\BasisData\Koneksi;
 use Infrastruktur\BasisData\PemeriksaSistemMySQL;
 use InvalidArgumentException;
 use Presentasi\Pengendali\PengendaliBeranda;
+use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Pengendali\PengendaliGalat;
 
 /**
@@ -29,6 +30,7 @@ final class Wadah
                 new PeriksaKesehatanSistem(new PemeriksaSistemMySQL($this->koneksi())),
                 $this->konfigurasi->ambil('APLIKASI_NAMA', 'Smart Campus Service'),
             ),
+            PengendaliContoh::class => new PengendaliContoh(),
             PengendaliGalat::class => new PengendaliGalat(),
             default => throw new InvalidArgumentException("Pengendali tidak dikenal: {$namaClass}"),
         };

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Presentasi\Pengendali\PengendaliBeranda;
+use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Rute\Penghubung;
 
 /**
@@ -10,4 +11,5 @@ use Presentasi\Rute\Penghubung;
  */
 return static function (Penghubung $penghubung): void {
     $penghubung->daftarkan('GET', '/', PengendaliBeranda::class, 'tampilkan');
+    $penghubung->daftarkan('GET', '/contoh-komponen', PengendaliContoh::class, 'tampilkan');
 };

@@ -39,6 +39,8 @@ ini_set('log_errors', '1');
 ini_set('error_log', AKAR_PROYEK . '/penyimpanan/log/php-error.log');
 error_reporting(E_ALL);
 
+Penampil::aturDataBersama(['namaAplikasi' => $konfigurasi->ambil('APLIKASI_NAMA', 'Smart Campus Service')]);
+
 try {
     $wadah = new Wadah($konfigurasi);
     $penghubung = new Penghubung();
