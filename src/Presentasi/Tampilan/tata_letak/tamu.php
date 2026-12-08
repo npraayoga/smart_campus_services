@@ -1,4 +1,6 @@
 <?php
+use Presentasi\Tampilan\Penampil;
+
 /** @var callable $aman */
 /** @var callable $ikon */
 /** @var string $namaAplikasi */
@@ -13,6 +15,7 @@ require __DIR__ . '/kepala.php';
                 <span class="tanda"><?= $ikon('logo', 28) ?></span>
                 <strong><?= $aman($namaAplikasi) ?></strong>
             </div>
+            <?= Penampil::komponen('pesan_kilat') ?>
             <?= $isi ?>
         </main>
     </div>

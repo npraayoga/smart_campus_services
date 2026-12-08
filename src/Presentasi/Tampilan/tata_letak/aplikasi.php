@@ -1,5 +1,6 @@
 <?php
 use Presentasi\Tampilan\MenuNavigasi;
+use Presentasi\Tampilan\Penampil;
 
 /** @var callable $aman */
 /** @var callable $ikon */
@@ -41,6 +42,7 @@ require __DIR__ . '/kepala.php';
                 <div class="baris">
                     <a class="tombol tombol-sekunder" href="/profil"><?= $ikon('profil') ?> Profil</a>
                     <form method="post" action="/keluar">
+                        <?= Penampil::komponen('kolom_csrf') ?>
                         <button type="submit" class="tombol tombol-sekunder" data-konfirmasi="Anda akan keluar dari akun ini." data-judul-konfirmasi="Keluar?" data-label-konfirmasi="Ya, keluar">
                             <?= $ikon('keluar') ?> Keluar
                         </button>
@@ -62,6 +64,7 @@ require __DIR__ . '/kepala.php';
                 </a>
             </header>
             <main id="konten" class="konten">
+                <?= Penampil::komponen('pesan_kilat') ?>
                 <?= $isi ?>
             </main>
         </div>

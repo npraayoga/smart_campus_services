@@ -220,6 +220,14 @@
 .dialog-konfirmasi h2 { margin-bottom: var(--jarak-2); }
 .dialog-konfirmasi .aksi { display: flex; justify-content: flex-end; gap: var(--jarak-3); margin-top: var(--jarak-5); flex-wrap: wrap; }
 
+/* ---------- Filter, aksi baris, dan paginasi ---------- */
+.bilah-filter { display: grid; gap: var(--jarak-4); grid-template-columns: 2fr 1fr auto; align-items: end; padding: var(--jarak-4) var(--jarak-5); }
+.aksi-baris { display: flex; flex-wrap: wrap; gap: var(--jarak-2); justify-content: flex-end; }
+@media (min-width: 720px) { .aksi-baris { justify-content: flex-start; } }
+@media (max-width: 719px) { .bilah-filter { grid-template-columns: 1fr; } }
+.paginasi { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--jarak-4); }
+.pesan-kilat { margin-bottom: var(--jarak-5); }
+
 /* ---------- Indikator memuat ---------- */
 .pemuat {
   display: inline-block; width: 20px; height: 20px;
