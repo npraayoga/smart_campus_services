@@ -1,0 +1,9 @@
+.env
+/vendor/
+/penyimpanan/unggahan/*
+/penyimpanan/log/*
+!/penyimpanan/unggahan/.gitkeep
+!/penyimpanan/log/.gitkeep
+.idea/
+.vscode/
+Thumbs.db

@@ -1,0 +1,19 @@
+{
+    "name": "kampus/smart-campus-service",
+    "description": "Smart Campus Service - aplikasi layanan kampus terintegrasi (Tugas Akhir Pemrograman Web Lanjut)",
+    "type": "project",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Domain\\": "src/Domain/",
+            "Aplikasi\\": "src/Aplikasi/",
+            "Infrastruktur\\": "src/Infrastruktur/",
+            "Presentasi\\": "src/Presentasi/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

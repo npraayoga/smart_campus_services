@@ -1,0 +1,19 @@
+# Document root bisa berupa folder proyek ini (Laragon dan InfinityFree/htdocs).
+# Semua permintaan diarahkan ke publik/. Folder src, penyimpanan, basis_data,
+# vendor, dan berkas .env tidak pernah dilayani langsung.
+Options -Indexes -MultiViews
+DirectoryIndex disabled
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Sudah di dalam publik/: biarkan.
+    RewriteRule ^publik/ - [L]
+
+    # Berkas statis yang ada di publik/ (css, js, gambar) dilayani langsung.
+    RewriteCond %{DOCUMENT_ROOT}/publik%{REQUEST_URI} -f
+    RewriteRule ^(.*)$ publik/$1 [L]
+
+    # Selain itu masuk ke pintu masuk tunggal.
+    RewriteRule ^ publik/index.php [L]
+</IfModule>
