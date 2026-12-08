@@ -24,7 +24,13 @@ use Aplikasi\KasusPenggunaan\Notifikasi\BuatNotifikasi;
 use Aplikasi\KasusPenggunaan\Notifikasi\TandaiNotifikasiDibaca;
 use Aplikasi\KasusPenggunaan\Notifikasi\TandaiSemuaNotifikasiDibaca;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilStatusPengajuan;
+use Aplikasi\KasusPenggunaan\Dashboard\AmbilStatistikAdmin;
+use Aplikasi\KasusPenggunaan\Dashboard\AmbilStatistikPribadi;
 use Domain\Repositori\RepositoriNotifikasi;
+use Domain\Repositori\RepositoriStatistik;
+use Infrastruktur\Repositori\RepositoriStatistikMySQL;
+use Presentasi\Pengendali\PengendaliStatistik;
+use Presentasi\Sesi\PenyediaStatistikDashboard;
 use Infrastruktur\Repositori\RepositoriNotifikasiMySQL;
 use Presentasi\Pengendali\PengendaliNotifikasi;
 use Presentasi\Sesi\PenyediaRingkasanNotifikasi;
@@ -139,7 +145,8 @@ final class Wadah
                 new LogoutPengguna($this->pengelolaSesi()),
                 new RegistrasiMahasiswa($this->repositoriPengguna(), $this->penghashKataSandi(), $this->pemeriksaDataPengguna()),
             ),
-            PengendaliDashboard::class => new PengendaliDashboard($this->penggunaSaatIni()),
+            PengendaliDashboard::class => new PengendaliDashboard($this->penggunaSaatIni(), $this->penyediaStatistikDashboard()),
+            PengendaliStatistik::class => new PengendaliStatistik($this->penyediaStatistikDashboard()),
             PengendaliProfil::class => new PengendaliProfil(
                 $this->penggunaSaatIni(),
                 new UbahProfil($this->repositoriPengguna()),
@@ -248,6 +255,20 @@ final class Wadah
     private function repositoriPengguna(): RepositoriPengguna
     {
         return $this->bersama[RepositoriPengguna::class] ??= new RepositoriPenggunaMySQL($this->koneksi());
+    }
+
+    private function penyediaStatistikDashboard(): PenyediaStatistikDashboard
+    {
+        return $this->bersama[PenyediaStatistikDashboard::class] ??= new PenyediaStatistikDashboard(
+            $this->penggunaSaatIni(),
+            new AmbilStatistikAdmin($this->repositoriStatistik(), $this->repositoriPengajuan()),
+            new AmbilStatistikPribadi($this->repositoriStatistik(), $this->repositoriPengajuan()),
+        );
+    }
+
+    private function repositoriStatistik(): RepositoriStatistik
+    {
+        return $this->bersama[RepositoriStatistik::class] ??= new RepositoriStatistikMySQL($this->koneksi());
     }
 
     public function penyediaRingkasanNotifikasi(): PenyediaRingkasanNotifikasi

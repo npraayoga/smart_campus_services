@@ -16,6 +16,14 @@ final class FormatTanggal
         return $waktu === null ? '-' : $waktu->format('d') . ' ' . self::BULAN[(int) $waktu->format('n') - 1] . ' ' . $waktu->format('Y');
     }
 
+    /** "2026-12" menjadi "Des 2026". */
+    public static function bulan(string $tahunBulan): string
+    {
+        [$tahun, $bulan] = explode('-', $tahunBulan) + [1 => '1'];
+
+        return self::BULAN[((int) $bulan - 1) % 12] . ' ' . $tahun;
+    }
+
     public static function tanggalWaktu(?DateTimeInterface $waktu): string
     {
         return $waktu === null ? '-' : self::tanggal($waktu) . ', ' . $waktu->format('H:i');

@@ -260,3 +260,11 @@
 
 /* Nomor tiket tidak dipotong ke baris baru. */
 .tabel td[data-label="Nomor tiket"] { white-space: nowrap; }
+
+/* ---------- Dashboard ---------- */
+.kartu-statistik-penting { border-color: var(--warna-pink); }
+.kartu-statistik .label a { color: var(--warna-pink-teks); font-weight: 600; }
+.wadah-grafik { position: relative; height: 280px; }
+.keterangan-grafik { margin-top: var(--jarak-3); font-size: 14px; overflow-wrap: anywhere; }
+.kepala-kartu { margin-bottom: var(--jarak-4); }
+.kepala-kartu h2 { margin: 0; }

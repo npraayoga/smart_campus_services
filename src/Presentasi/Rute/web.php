@@ -7,6 +7,7 @@ use Presentasi\Pengendali\PengendaliApi;
 use Presentasi\Pengendali\PengendaliAutentikasi;
 use Presentasi\Pengendali\PengendaliNotifikasi;
 use Presentasi\Pengendali\PengendaliPersetujuan;
+use Presentasi\Pengendali\PengendaliStatistik;
 use Presentasi\Pengendali\PengendaliBeranda;
 use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Pengendali\PengendaliDashboard;
@@ -80,6 +81,7 @@ return static function (Penghubung $penghubung): void {
 
     // API JSON untuk JavaScript (polling)
     $penghubung->daftarkan('GET', '/api/pengajuan/{id}/status', PengendaliApi::class, 'statusPengajuan', $masuk);
+    $penghubung->daftarkan('GET', '/api/dashboard/statistik', PengendaliStatistik::class, 'tampilkan', $masuk);
     $penghubung->daftarkan('GET', '/api/notifikasi', PengendaliApi::class, 'notifikasiBaru', $masuk);
     $penghubung->daftarkan('GET', '/api/notifikasi/terbaru', PengendaliApi::class, 'notifikasiTerbaru', $masuk);
     $penghubung->daftarkan('POST', '/api/notifikasi/baca-semua', PengendaliApi::class, 'bacaSemuaNotifikasi', $masukPost);

@@ -95,5 +95,8 @@ require __DIR__ . '/kepala.php';
     <script src="/aset/js/validasiLampiran.js" defer></script>
     <script src="/aset/js/keteranganJenisLayanan.js" defer></script>
     <script src="/aset/js/cegahKirimGanda.js" defer></script>
+    <?php foreach ($skripTambahan ?? [] as $alamatSkrip): ?>
+    <script src="<?= $aman($alamatSkrip) ?>" defer></script>
+    <?php endforeach; ?>
 </body>
 </html>
