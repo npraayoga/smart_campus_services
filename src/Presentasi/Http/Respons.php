@@ -32,6 +32,19 @@ final class Respons
         self::json(['berhasil' => false, 'pesan' => $pesan], $kodeStatus);
     }
 
+    /** Mengirim dokumen PDF yang dibuat di memori sebagai unduhan. */
+    public static function kirimPdf(\Aplikasi\Data\BerkasPdf $berkas): void
+    {
+        $namaAman = preg_replace('/[^A-Za-z0-9._-]/', '_', $berkas->namaBerkas) ?? 'dokumen.pdf';
+
+        header('Content-Type: application/pdf');
+        header('Content-Length: ' . strlen($berkas->isi));
+        header('Content-Disposition: attachment; filename="' . $namaAman . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        echo $berkas->isi;
+    }
+
     /** Mengirim berkas sebagai unduhan. Berkas dilayani hanya lewat rute yang sudah memeriksa hak akses. */
     public static function kirimBerkas(BerkasUnduhan $berkas): void
     {

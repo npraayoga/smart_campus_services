@@ -8,7 +8,12 @@ use Aplikasi\Kontrak\PembatasPercobaanLogin;
 use Aplikasi\Kontrak\PengelolaTransaksi;
 use Aplikasi\Kontrak\PenghashKataSandi;
 use Aplikasi\Kontrak\PenyimpananBerkas;
+use Aplikasi\Kontrak\PenghasilPdf;
 use Aplikasi\KasusPenggunaan\JenisLayanan\AmbilDaftarJenisLayanan;
+use Aplikasi\KasusPenggunaan\Laporan\SusunBuktiPengajuan;
+use Aplikasi\KasusPenggunaan\Laporan\SusunLaporanRekap;
+use Infrastruktur\Pdf\PenghasilPdfFpdf;
+use Presentasi\Pengendali\PengendaliLaporan;
 use Aplikasi\KasusPenggunaan\JenisLayanan\AmbilJenisLayanan;
 use Aplikasi\KasusPenggunaan\JenisLayanan\AmbilJenisLayananAktif;
 use Aplikasi\KasusPenggunaan\JenisLayanan\TambahJenisLayanan;
@@ -224,6 +229,13 @@ final class Wadah
                 new PutuskanPersetujuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
                 new PenjalanAksiPengajuan($this->pengendaliGalat()),
             ),
+            PengendaliLaporan::class => new PengendaliLaporan(
+                $this->penggunaSaatIni(),
+                new AmbilDaftarJenisLayanan($this->repositoriJenisLayanan()),
+                new SusunLaporanRekap($this->repositoriPengajuan(), $this->repositoriJenisLayanan(), $this->penghasilPdf()),
+                new SusunBuktiPengajuan($this->repositoriPengajuan(), $this->repositoriPengguna(), $this->penghasilPdf()),
+                $this->pengendaliGalat(),
+            ),
             default => throw new InvalidArgumentException("Pengendali tidak dikenal: {$namaClass}"),
         };
     }
@@ -317,6 +329,15 @@ final class Wadah
     private function repositoriLampiran(): RepositoriLampiran
     {
         return $this->bersama[RepositoriLampiran::class] ??= new RepositoriLampiranMySQL($this->koneksi());
+    }
+
+    private function penghasilPdf(): PenghasilPdf
+    {
+        return $this->bersama[PenghasilPdf::class] ??= new PenghasilPdfFpdf(
+            $this->konfigurasi->ambil('KAMPUS_NAMA', 'Universitas 17 Agustus 1945 Surabaya'),
+            $this->konfigurasi->ambil('KAMPUS_FAKULTAS', 'Fakultas Teknik'),
+            $this->konfigurasi->ambil('APLIKASI_NAMA', 'Smart Campus Service'),
+        );
     }
 
     private function penyimpananBerkas(): PenyimpananBerkas

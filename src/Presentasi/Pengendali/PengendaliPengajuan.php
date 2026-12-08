@@ -123,6 +123,7 @@ final class PengendaliPengajuan
             'judulHalaman' => 'Detail Pengajuan',
             'menuAktif' => $this->tentukanMenuAktif($pengajuan, $pengguna),
             'alamatKembali' => $this->tentukanAlamatKembali($pengajuan, $pengguna),
+            'bolehCetakBukti' => $pengajuan->bolehDicetakBuktiOleh($pengguna),
             'detail' => $detail,
             'aksiTersedia' => $aksiTersedia,
             'daftarDosen' => in_array(AksiPengajuan::DISPOSISI->value, $aksiTersedia, true) ? $this->ambilDaftarDosenAktif->jalankan() : [],

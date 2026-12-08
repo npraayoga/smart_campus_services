@@ -8,6 +8,7 @@ use Presentasi\Tampilan\Penampil;
 /** @var list<string> $aksiTersedia */
 /** @var list<\Domain\Entitas\Pengguna> $daftarDosen */
 /** @var string $alamatKembali */
+/** @var bool $bolehCetakBukti */
 /** @var int $versi */
 /** @var list<array{label: string, keadaan: string}> $langkah */
 $pengajuan = $detail->pengajuan;
@@ -76,5 +77,8 @@ $status = $pengajuan->ambilStatus();
 
     <div class="baris">
         <a class="tombol tombol-sekunder" href="<?= $aman($alamatKembali) ?>">Kembali</a>
+        <?php if ($bolehCetakBukti): ?>
+            <a class="tombol tombol-sekunder" href="/pengajuan/<?= $aman($pengajuan->ambilId()) ?>/bukti"><?= $ikon('laporan') ?> Unduh bukti PDF</a>
+        <?php endif; ?>
     </div>
 </div>

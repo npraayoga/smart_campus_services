@@ -170,6 +170,12 @@ final class PengajuanLayanan
         return $this->bolehDibatalkan() && $this->pengajuId === $pengguna->ambilId();
     }
 
+    /** Bukti PDF hanya untuk pemilik pengajuan dan Admin (dosen penyetuju tidak termasuk). */
+    public function bolehDicetakBuktiOleh(Pengguna $pengguna): bool
+    {
+        return $pengguna->apakahAdmin() || $this->pengajuId === $pengguna->ambilId();
+    }
+
     /** Pemilik, dosen penyetuju yang ditunjuk, dan Admin boleh melihat pengajuan. */
     public function bolehDilihatOleh(Pengguna $pengguna): bool
     {

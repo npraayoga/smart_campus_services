@@ -6,6 +6,7 @@ use Presentasi\Pengendali\PengendaliAdminPengajuan;
 use Presentasi\Pengendali\PengendaliApi;
 use Presentasi\Pengendali\PengendaliAutentikasi;
 use Presentasi\Pengendali\PengendaliNotifikasi;
+use Presentasi\Pengendali\PengendaliLaporan;
 use Presentasi\Pengendali\PengendaliPersetujuan;
 use Presentasi\Pengendali\PengendaliStatistik;
 use Presentasi\Pengendali\PengendaliBeranda;
@@ -68,10 +69,15 @@ return static function (Penghubung $penghubung): void {
     $penghubung->daftarkan('GET', '/pengajuan/buat', PengendaliPengajuan::class, 'formBuat', $pengaju);
     $penghubung->daftarkan('POST', '/pengajuan', PengendaliPengajuan::class, 'simpan', $pengajuPost);
     $penghubung->daftarkan('GET', '/pengajuan/{id}', PengendaliPengajuan::class, 'detail', $masuk);
+    $penghubung->daftarkan('GET', '/pengajuan/{id}/bukti', PengendaliLaporan::class, 'bukti', $masuk);
     $penghubung->daftarkan('POST', '/pengajuan/{id}/batal', PengendaliPengajuan::class, 'batalkan', $pengajuPost);
     $penghubung->daftarkan('GET', '/pengajuan/{id}/lampiran/{idLampiran}', PengendaliPengajuan::class, 'unduhLampiran', $masuk);
 
     // Penanganan pengajuan oleh Admin
+    // Laporan rekap PDF (Admin)
+    $penghubung->daftarkan('GET', '/laporan', PengendaliLaporan::class, 'formulir', $admin);
+    $penghubung->daftarkan('GET', '/laporan/unduh', PengendaliLaporan::class, 'unduhRekap', $admin);
+
     $penghubung->daftarkan('GET', '/admin/pengajuan', PengendaliAdminPengajuan::class, 'daftar', $admin);
     $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/verifikasi', PengendaliAdminPengajuan::class, 'verifikasi', $adminPost);
     $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/disposisi', PengendaliAdminPengajuan::class, 'disposisi', $adminPost);
