@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Entitas;
 
 use DateTimeImmutable;
+use Domain\NilaiEnum\AksiPengajuan;
 use Domain\NilaiEnum\StatusPengajuan;
+use Domain\Pengecualian\AksesDitolak;
 use Domain\Pengecualian\TransisiStatusTidakValid;
 
 final class PengajuanLayanan
@@ -79,9 +81,82 @@ final class PengajuanLayanan
         }
     }
 
+    public function tetapkanPenangan(int $idPenangan): void
+    {
+        $this->penanganId = $idPenangan;
+    }
+
+    public function disposisikanKe(int $idDosenPenyetuju): void
+    {
+        $this->dosenPenyetujuId = $idDosenPenyetuju;
+    }
+
+    public function perluPersetujuanDosen(): bool
+    {
+        return $this->relasi?->jenisPerluPersetujuanDosen ?? false;
+    }
+
+    /**
+     * Tindakan yang boleh dilakukan pengguna pada pengajuan ini saat ini.
+     *
+     * @return list<AksiPengajuan>
+     */
+    public function aksiTersediaUntuk(Pengguna $pengguna): array
+    {
+        $aksi = $pengguna->apakahAdmin() ? $this->aksiAdmin() : [];
+
+        if ($this->status === StatusPengajuan::MENUNGGU_PERSETUJUAN && $this->apakahDosenPenyetuju($pengguna)) {
+            array_push($aksi, AksiPengajuan::SETUJUI, AksiPengajuan::TOLAK_PERSETUJUAN);
+        }
+        if ($this->bolehDibatalkanOleh($pengguna)) {
+            $aksi[] = AksiPengajuan::BATALKAN;
+        }
+
+        return $aksi;
+    }
+
+    /**
+     * @throws AksesDitolak bila pengguna bukan pihak yang berhak atas aksi ini
+     * @throws TransisiStatusTidakValid bila aksi tidak sesuai dengan status saat ini
+     */
+    public function pastikanBolehMelakukan(AksiPengajuan $aksi, Pengguna $pengguna): void
+    {
+        $berhak = match ($aksi->pelaku()) {
+            'admin' => $pengguna->apakahAdmin(),
+            'penyetuju' => $this->apakahDosenPenyetuju($pengguna),
+            default => $this->pengajuId === $pengguna->ambilId(),
+        };
+        if (!$berhak) {
+            throw new AksesDitolak('Anda tidak berhak melakukan tindakan ini.');
+        }
+        if (!in_array($aksi, $this->aksiTersediaUntuk($pengguna), true)) {
+            throw new TransisiStatusTidakValid($this->status, $aksi->statusTujuan());
+        }
+    }
+
     public function apakahFinal(): bool
     {
         return $this->status->apakahFinal();
+    }
+
+    private function apakahDosenPenyetuju(Pengguna $pengguna): bool
+    {
+        return $this->dosenPenyetujuId !== null && $this->dosenPenyetujuId === $pengguna->ambilId();
+    }
+
+    /** @return list<AksiPengajuan> */
+    private function aksiAdmin(): array
+    {
+        return match ($this->status) {
+            StatusPengajuan::DIAJUKAN => [AksiPengajuan::VERIFIKASI, AksiPengajuan::TOLAK],
+            StatusPengajuan::DIVERIFIKASI => [
+                $this->perluPersetujuanDosen() ? AksiPengajuan::DISPOSISI : AksiPengajuan::PROSES,
+                AksiPengajuan::TOLAK,
+            ],
+            StatusPengajuan::MENUNGGU_PERSETUJUAN => [AksiPengajuan::TOLAK],
+            StatusPengajuan::DIPROSES => [AksiPengajuan::SELESAI, AksiPengajuan::TOLAK],
+            default => [],
+        };
     }
 
     /** Pembatalan hanya boleh selama status masih Diajukan. */

@@ -11,6 +11,10 @@ use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDaftarPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDetailPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilLampiranUntukUnduh;
 use Aplikasi\KasusPenggunaan\Pengajuan\BatalkanPengajuan;
+use Aplikasi\KasusPenggunaan\Pengguna\AmbilDaftarDosenAktif;
+use Domain\Entitas\Pengguna;
+use Domain\Entitas\PengajuanLayanan;
+use Domain\NilaiEnum\AksiPengajuan;
 use Domain\NilaiEnum\StatusPengajuan;
 use Domain\Pengecualian\AksesDitolak;
 use Domain\Pengecualian\DataTidakDitemukan;
@@ -35,6 +39,7 @@ final class PengendaliPengajuan
         private readonly AmbilDetailPengajuan $ambilDetailPengajuan,
         private readonly BatalkanPengajuan $batalkanPengajuan,
         private readonly AmbilLampiranUntukUnduh $ambilLampiranUntukUnduh,
+        private readonly AmbilDaftarDosenAktif $ambilDaftarDosenAktif,
         private readonly PengendaliGalat $pengendaliGalat,
     ) {
     }
@@ -113,12 +118,15 @@ final class PengendaliPengajuan
 
         $pengajuan = $detail->pengajuan;
         $statusDicapai = array_map(static fn ($riwayat) => $riwayat->ambilStatusBaru(), $detail->riwayat);
+        $aksiTersedia = array_map(static fn (AksiPengajuan $aksi): string => $aksi->value, $pengajuan->aksiTersediaUntuk($pengguna));
 
         Penampil::tampilkan('pengajuan/detail', [
             'judulHalaman' => 'Detail Pengajuan',
-            'menuAktif' => $pengguna->apakahAdmin() ? 'admin-pengajuan' : 'pengajuan',
+            'menuAktif' => $this->tentukanMenuAktif($pengajuan, $pengguna),
+            'alamatKembali' => $this->tentukanAlamatKembali($pengajuan, $pengguna),
             'detail' => $detail,
-            'bolehBatal' => $pengajuan->bolehDibatalkanOleh($pengguna),
+            'aksiTersedia' => $aksiTersedia,
+            'daftarDosen' => in_array(AksiPengajuan::DISPOSISI->value, $aksiTersedia, true) ? $this->ambilDaftarDosenAktif->jalankan() : [],
             'langkah' => TahapanStatus::susun(
                 $pengajuan->ambilStatus(),
                 $pengajuan->ambilRelasi()?->jenisPerluPersetujuanDosen ?? false,
@@ -165,6 +173,24 @@ final class PengendaliPengajuan
             return;
         }
         Respons::kirimBerkas($berkas);
+    }
+
+    private function tentukanMenuAktif(PengajuanLayanan $pengajuan, Pengguna $pengguna): string
+    {
+        if ($pengguna->apakahAdmin()) {
+            return 'admin-pengajuan';
+        }
+
+        return $pengajuan->ambilPengajuId() === $pengguna->ambilId() ? 'pengajuan' : 'persetujuan';
+    }
+
+    private function tentukanAlamatKembali(PengajuanLayanan $pengajuan, Pengguna $pengguna): string
+    {
+        return match ($this->tentukanMenuAktif($pengajuan, $pengguna)) {
+            'admin-pengajuan' => '/admin/pengajuan',
+            'persetujuan' => '/persetujuan',
+            default => '/pengajuan',
+        };
     }
 
     /**

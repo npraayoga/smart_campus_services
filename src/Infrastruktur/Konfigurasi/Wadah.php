@@ -18,6 +18,17 @@ use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDaftarPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDetailPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilLampiranUntukUnduh;
 use Aplikasi\KasusPenggunaan\Pengajuan\BatalkanPengajuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\DisposisikanKeDosen;
+use Aplikasi\KasusPenggunaan\Pengajuan\PenerapPerubahanStatus;
+use Aplikasi\KasusPenggunaan\Pengajuan\ProsesPengajuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\PutuskanPersetujuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\SelesaikanPengajuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\TolakPengajuan;
+use Aplikasi\KasusPenggunaan\Pengajuan\VerifikasiPengajuan;
+use Aplikasi\KasusPenggunaan\Pengguna\AmbilDaftarDosenAktif;
+use Presentasi\Pengendali\PenjalanAksiPengajuan;
+use Presentasi\Pengendali\PengendaliAdminPengajuan;
+use Presentasi\Pengendali\PengendaliPersetujuan;
 use Aplikasi\Validasi\PemeriksaDataJenisLayanan;
 use Aplikasi\Validasi\PemeriksaLampiran;
 use Domain\Repositori\RepositoriJenisLayanan;
@@ -154,9 +165,27 @@ final class Wadah
                     new PemeriksaLampiran($this->penyimpananBerkas()),
                 ),
                 new AmbilDetailPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus(), $this->repositoriLampiran()),
-                new BatalkanPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus(), $this->pengelolaTransaksi()),
+                new BatalkanPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
                 new AmbilLampiranUntukUnduh($this->repositoriPengajuan(), $this->repositoriLampiran(), $this->penyimpananBerkas()),
+                new AmbilDaftarDosenAktif($this->repositoriPengguna()),
                 $this->pengendaliGalat(),
+            ),
+            PengendaliAdminPengajuan::class => new PengendaliAdminPengajuan(
+                $this->penggunaSaatIni(),
+                new AmbilDaftarPengajuan($this->repositoriPengajuan()),
+                new AmbilDaftarJenisLayanan($this->repositoriJenisLayanan()),
+                new VerifikasiPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
+                new DisposisikanKeDosen($this->repositoriPengajuan(), $this->repositoriPengguna(), $this->penerapPerubahanStatus()),
+                new ProsesPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
+                new SelesaikanPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
+                new TolakPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
+                new PenjalanAksiPengajuan($this->pengendaliGalat()),
+            ),
+            PengendaliPersetujuan::class => new PengendaliPersetujuan(
+                $this->penggunaSaatIni(),
+                new AmbilDaftarPengajuan($this->repositoriPengajuan()),
+                new PutuskanPersetujuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
+                new PenjalanAksiPengajuan($this->pengendaliGalat()),
             ),
             default => throw new InvalidArgumentException("Pengendali tidak dikenal: {$namaClass}"),
         };
@@ -189,6 +218,15 @@ final class Wadah
     private function repositoriPengguna(): RepositoriPengguna
     {
         return $this->bersama[RepositoriPengguna::class] ??= new RepositoriPenggunaMySQL($this->koneksi());
+    }
+
+    private function penerapPerubahanStatus(): PenerapPerubahanStatus
+    {
+        return $this->bersama[PenerapPerubahanStatus::class] ??= new PenerapPerubahanStatus(
+            $this->repositoriPengajuan(),
+            $this->repositoriRiwayatStatus(),
+            $this->pengelolaTransaksi(),
+        );
     }
 
     private function repositoriJenisLayanan(): RepositoriJenisLayanan

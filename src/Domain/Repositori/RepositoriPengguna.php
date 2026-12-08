@@ -24,4 +24,7 @@ interface RepositoriPengguna
     public function cari(?string $kataKunci, ?PeranPengguna $peran, int $batas, int $geser): array;
 
     public function hitung(?string $kataKunci, ?PeranPengguna $peran): int;
+
+    /** @return list<Pengguna> diurutkan menurut nama */
+    public function ambilBerdasarkanPeran(PeranPengguna $peran, bool $hanyaAktif): array;
 }

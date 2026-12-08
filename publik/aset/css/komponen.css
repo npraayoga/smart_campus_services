@@ -248,6 +248,8 @@
 .bilah-filter-pengajuan { grid-template-columns: 2fr 1fr 1fr auto; }
 @media (max-width: 719px) { .bilah-filter-pengajuan { grid-template-columns: 1fr; } }
 
+.grid-saringan { display: grid; gap: var(--jarak-4); grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+
 /* ---------- Indikator memuat ---------- */
 .pemuat {
   display: inline-block; width: 20px; height: 20px;

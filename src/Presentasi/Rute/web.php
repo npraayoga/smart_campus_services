@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Presentasi\Pengendali\PengendaliAdminPengajuan;
 use Presentasi\Pengendali\PengendaliAutentikasi;
+use Presentasi\Pengendali\PengendaliPersetujuan;
 use Presentasi\Pengendali\PengendaliBeranda;
 use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Pengendali\PengendaliDashboard;
@@ -65,4 +67,19 @@ return static function (Penghubung $penghubung): void {
     $penghubung->daftarkan('GET', '/pengajuan/{id}', PengendaliPengajuan::class, 'detail', $masuk);
     $penghubung->daftarkan('POST', '/pengajuan/{id}/batal', PengendaliPengajuan::class, 'batalkan', $pengajuPost);
     $penghubung->daftarkan('GET', '/pengajuan/{id}/lampiran/{idLampiran}', PengendaliPengajuan::class, 'unduhLampiran', $masuk);
+
+    // Penanganan pengajuan oleh Admin
+    $penghubung->daftarkan('GET', '/admin/pengajuan', PengendaliAdminPengajuan::class, 'daftar', $admin);
+    $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/verifikasi', PengendaliAdminPengajuan::class, 'verifikasi', $adminPost);
+    $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/disposisi', PengendaliAdminPengajuan::class, 'disposisi', $adminPost);
+    $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/proses', PengendaliAdminPengajuan::class, 'proses', $adminPost);
+    $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/selesai', PengendaliAdminPengajuan::class, 'selesai', $adminPost);
+    $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/tolak', PengendaliAdminPengajuan::class, 'tolak', $adminPost);
+
+    // Persetujuan oleh Dosen penyetuju
+    $dosen = ['masuk', 'peran:dosen'];
+    $dosenPost = ['csrf', 'masuk', 'peran:dosen'];
+    $penghubung->daftarkan('GET', '/persetujuan', PengendaliPersetujuan::class, 'daftar', $dosen);
+    $penghubung->daftarkan('POST', '/persetujuan/{id}/setuju', PengendaliPersetujuan::class, 'setuju', $dosenPost);
+    $penghubung->daftarkan('POST', '/persetujuan/{id}/tolak', PengendaliPersetujuan::class, 'tolak', $dosenPost);
 };

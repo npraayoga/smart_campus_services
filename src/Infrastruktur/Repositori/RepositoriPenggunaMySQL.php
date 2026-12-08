@@ -73,6 +73,17 @@ final class RepositoriPenggunaMySQL implements RepositoriPengguna
         return (int) $pernyataan->fetchColumn();
     }
 
+    public function ambilBerdasarkanPeran(PeranPengguna $peran, bool $hanyaAktif): array
+    {
+        $pernyataan = $this->pdo()->prepare(
+            'SELECT ' . self::KOLOM . ' FROM pengguna WHERE peran = :peran'
+            . ($hanyaAktif ? ' AND aktif = 1' : '') . ' ORDER BY nama_lengkap ASC'
+        );
+        $pernyataan->execute(['peran' => $peran->value]);
+
+        return array_map($this->ubahMenjadiEntitas(...), $pernyataan->fetchAll());
+    }
+
     private function pdo(): PDO
     {
         return $this->koneksi->ambilPdo();

@@ -6,7 +6,9 @@ use Presentasi\Tampilan\Penampil;
 /** @var callable $aman */
 /** @var callable $ikon */
 /** @var \Aplikasi\Data\DetailPengajuan $detail */
-/** @var bool $bolehBatal */
+/** @var list<string> $aksiTersedia */
+/** @var list<\Domain\Entitas\Pengguna> $daftarDosen */
+/** @var string $alamatKembali */
 /** @var list<array{label: string, keadaan: string}> $langkah */
 $pengajuan = $detail->pengajuan;
 $relasi = $pengajuan->ambilRelasi();
@@ -47,6 +49,14 @@ $status = $pengajuan->ambilStatus();
         <?= Penampil::komponen('pemberitahuan', ['jenis' => 'info', 'judul' => 'Pengajuan dibatalkan.', 'pesan' => 'Pengajuan ini dibatalkan oleh pengaju.']) ?>
     <?php endif; ?>
 
+    <?php if ($aksiTersedia !== []): ?>
+        <?= Penampil::komponen('panel_aksi_pengajuan', [
+            'idPengajuan' => $pengajuan->ambilId(),
+            'aksiTersedia' => $aksiTersedia,
+            'daftarDosen' => $daftarDosen,
+        ]) ?>
+    <?php endif; ?>
+
     <section class="kartu">
         <h2>Tahapan status</h2>
         <?= Penampil::komponen('stepper_status', ['langkah' => $langkah]) ?>
@@ -79,14 +89,6 @@ $status = $pengajuan->ambilStatus();
     </div>
 
     <div class="baris">
-        <?php if ($bolehBatal): ?>
-            <form method="post" action="/pengajuan/<?= $aman($pengajuan->ambilId()) ?>/batal">
-                <?= Penampil::komponen('kolom_csrf') ?>
-                <button type="submit" class="tombol tombol-bahaya"
-                    data-konfirmasi="Pengajuan yang dibatalkan tidak dapat dikembalikan."
-                    data-judul-konfirmasi="Batalkan pengajuan?" data-label-konfirmasi="Ya, batalkan">Batalkan pengajuan</button>
-            </form>
-        <?php endif; ?>
-        <a class="tombol tombol-sekunder" href="<?= $aman($pengguna['peran'] === 'admin' ? '/dashboard' : '/pengajuan') ?>">Kembali</a>
+        <a class="tombol tombol-sekunder" href="<?= $aman($alamatKembali) ?>">Kembali</a>
     </div>
 </div>
