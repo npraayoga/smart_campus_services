@@ -14,6 +14,24 @@ final class Respons
         header('Location: ' . $alamat, true, 303);
     }
 
+    /**
+     * Mengirim JSON dengan format seragam: {"berhasil": true, "data": ...} atau {"berhasil": false, "pesan": "..."}.
+     *
+     * @param array<string, mixed> $isi
+     */
+    public static function json(array $isi, int $kodeStatus = 200): void
+    {
+        http_response_code($kodeStatus);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    public static function jsonGalat(string $pesan, int $kodeStatus): void
+    {
+        self::json(['berhasil' => false, 'pesan' => $pesan], $kodeStatus);
+    }
+
     /** Mengirim berkas sebagai unduhan. Berkas dilayani hanya lewat rute yang sudah memeriksa hak akses. */
     public static function kirimBerkas(BerkasUnduhan $berkas): void
     {

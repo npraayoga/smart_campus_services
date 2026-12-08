@@ -30,6 +30,14 @@ final class Permintaan
         return is_string($nilai) ? $nilai : '';
     }
 
+    /** Permintaan ke /api/... dijawab dengan JSON, bukan halaman HTML atau pengalihan. */
+    public static function apakahApi(): bool
+    {
+        $jalur = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
+        return str_starts_with($jalur, '/api/');
+    }
+
     public static function alamatIp(): string
     {
         return substr((string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);

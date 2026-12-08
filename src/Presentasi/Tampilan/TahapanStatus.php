@@ -13,6 +13,21 @@ use Domain\NilaiEnum\StatusPengajuan;
 final class TahapanStatus
 {
     /**
+     * Langkah stepper untuk sebuah pengajuan beserta riwayatnya.
+     *
+     * @param list<\Domain\Entitas\RiwayatStatus> $riwayat
+     * @return list<array{label: string, keadaan: 'selesai'|'aktif'|'menunggu'}>
+     */
+    public static function dariRiwayat(\Domain\Entitas\PengajuanLayanan $pengajuan, array $riwayat): array
+    {
+        return self::susun(
+            $pengajuan->ambilStatus(),
+            $pengajuan->perluPersetujuanDosen(),
+            array_map(static fn ($butir): StatusPengajuan => $butir->ambilStatusBaru(), $riwayat),
+        );
+    }
+
+    /**
      * @param list<StatusPengajuan> $statusYangPernahDicapai
      * @return list<array{label: string, keadaan: 'selesai'|'aktif'|'menunggu'}>
      */

@@ -117,7 +117,6 @@ final class PengendaliPengajuan
         }
 
         $pengajuan = $detail->pengajuan;
-        $statusDicapai = array_map(static fn ($riwayat) => $riwayat->ambilStatusBaru(), $detail->riwayat);
         $aksiTersedia = array_map(static fn (AksiPengajuan $aksi): string => $aksi->value, $pengajuan->aksiTersediaUntuk($pengguna));
 
         Penampil::tampilkan('pengajuan/detail', [
@@ -127,11 +126,8 @@ final class PengendaliPengajuan
             'detail' => $detail,
             'aksiTersedia' => $aksiTersedia,
             'daftarDosen' => in_array(AksiPengajuan::DISPOSISI->value, $aksiTersedia, true) ? $this->ambilDaftarDosenAktif->jalankan() : [],
-            'langkah' => TahapanStatus::susun(
-                $pengajuan->ambilStatus(),
-                $pengajuan->ambilRelasi()?->jenisPerluPersetujuanDosen ?? false,
-                $statusDicapai,
-            ),
+            'versi' => $detail->riwayat !== [] ? (int) $detail->riwayat[0]->ambilId() : 0,
+            'langkah' => TahapanStatus::dariRiwayat($pengajuan, $detail->riwayat),
         ], 'aplikasi');
     }
 

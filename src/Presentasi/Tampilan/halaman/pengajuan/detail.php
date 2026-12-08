@@ -1,5 +1,4 @@
 <?php
-use Presentasi\Tampilan\FormatTanggal;
 use Presentasi\Tampilan\FormatUkuranBerkas;
 use Presentasi\Tampilan\Penampil;
 
@@ -9,57 +8,44 @@ use Presentasi\Tampilan\Penampil;
 /** @var list<string> $aksiTersedia */
 /** @var list<\Domain\Entitas\Pengguna> $daftarDosen */
 /** @var string $alamatKembali */
+/** @var int $versi */
 /** @var list<array{label: string, keadaan: string}> $langkah */
 $pengajuan = $detail->pengajuan;
-$relasi = $pengajuan->ambilRelasi();
 $status = $pengajuan->ambilStatus();
 ?>
-<div class="tumpukan-besar">
+<div class="tumpukan-besar"
+    data-polling-status
+    data-url-status="/api/pengajuan/<?= $aman($pengajuan->ambilId()) ?>/status"
+    data-versi="<?= $aman($versi) ?>"
+    data-final="<?= $status->apakahFinal() ? '1' : '0' ?>">
+
     <section class="kartu">
         <div class="kepala-halaman" style="margin-bottom: var(--jarak-4);">
             <div>
                 <p class="teks-meta">Nomor tiket</p>
                 <h2><?= $aman($pengajuan->ambilKodeTiket()) ?></h2>
             </div>
-            <?= Penampil::komponen('badge_status', ['status' => $status->value]) ?>
+            <div id="badge-status-pengajuan" aria-live="polite"><?= Penampil::komponen('badge_status', ['status' => $status->value]) ?></div>
         </div>
         <h3><?= $aman($pengajuan->ambilJudul()) ?></h3>
-
-        <dl class="daftar-rincian">
-            <div><dt>Jenis layanan</dt><dd><?= $aman($relasi?->namaJenisLayanan) ?></dd></div>
-            <div><dt>Pengaju</dt><dd><?= $aman($relasi?->namaPengaju) ?></dd></div>
-            <div><dt>Tanggal diajukan</dt><dd><?= $aman(FormatTanggal::tanggalWaktu($pengajuan->ambilDibuatPada())) ?></dd></div>
-            <div><dt>Terakhir diperbarui</dt><dd><?= $aman(FormatTanggal::tanggalWaktu($pengajuan->ambilDiperbaruiPada())) ?></dd></div>
-            <?php if ($relasi?->namaDosenPenyetuju !== null): ?>
-                <div><dt>Dosen penyetuju</dt><dd><?= $aman($relasi->namaDosenPenyetuju) ?></dd></div>
-            <?php endif; ?>
-            <?php if ($relasi?->namaPenangan !== null): ?>
-                <div><dt>Ditangani oleh</dt><dd><?= $aman($relasi->namaPenangan) ?></dd></div>
-            <?php endif; ?>
-        </dl>
+        <div id="rincian-pengajuan"><?= Penampil::komponen('rincian_pengajuan', ['pengajuan' => $pengajuan]) ?></div>
     </section>
 
-    <?php if ($pengajuan->ambilCatatanAkhir() !== null && $pengajuan->ambilCatatanAkhir() !== ''): ?>
-        <?= Penampil::komponen('pemberitahuan', [
-            'jenis' => $status->value === 'ditolak' ? 'bahaya' : 'sukses',
-            'judul' => $status->value === 'ditolak' ? 'Alasan penolakan' : 'Catatan penyelesaian',
-            'pesan' => $pengajuan->ambilCatatanAkhir(),
-        ]) ?>
-    <?php elseif ($status->value === 'dibatalkan'): ?>
-        <?= Penampil::komponen('pemberitahuan', ['jenis' => 'info', 'judul' => 'Pengajuan dibatalkan.', 'pesan' => 'Pengajuan ini dibatalkan oleh pengaju.']) ?>
-    <?php endif; ?>
+    <div id="catatan-pengajuan"><?= Penampil::komponen('catatan_pengajuan', ['pengajuan' => $pengajuan]) ?></div>
 
-    <?php if ($aksiTersedia !== []): ?>
-        <?= Penampil::komponen('panel_aksi_pengajuan', [
-            'idPengajuan' => $pengajuan->ambilId(),
-            'aksiTersedia' => $aksiTersedia,
-            'daftarDosen' => $daftarDosen,
-        ]) ?>
-    <?php endif; ?>
+    <div id="area-tindakan" data-aksi="<?= $aman(implode(',', $aksiTersedia)) ?>">
+        <?php if ($aksiTersedia !== []): ?>
+            <?= Penampil::komponen('panel_aksi_pengajuan', [
+                'idPengajuan' => $pengajuan->ambilId(),
+                'aksiTersedia' => $aksiTersedia,
+                'daftarDosen' => $daftarDosen,
+            ]) ?>
+        <?php endif; ?>
+    </div>
 
     <section class="kartu">
         <h2>Tahapan status</h2>
-        <?= Penampil::komponen('stepper_status', ['langkah' => $langkah]) ?>
+        <div id="stepper-pengajuan"><?= Penampil::komponen('stepper_status', ['langkah' => $langkah]) ?></div>
     </section>
 
     <div class="grid-dua">
@@ -84,7 +70,7 @@ $status = $pengajuan->ambilStatus();
 
         <section class="kartu">
             <h2>Riwayat status</h2>
-            <?= Penampil::komponen('linimasa_riwayat', ['riwayat' => $detail->riwayat]) ?>
+            <div id="riwayat-pengajuan"><?= Penampil::komponen('linimasa_riwayat', ['riwayat' => $detail->riwayat]) ?></div>
         </section>
     </div>
 

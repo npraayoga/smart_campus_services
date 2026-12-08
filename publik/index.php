@@ -8,7 +8,9 @@ declare(strict_types=1);
 
 use Infrastruktur\Konfigurasi\Konfigurasi;
 use Infrastruktur\Konfigurasi\Wadah;
+use Presentasi\Http\Permintaan;
 use Presentasi\Http\PesanKilat;
+use Presentasi\Http\Respons;
 use Presentasi\Rute\Penghubung;
 use Presentasi\Tampilan\Penampil;
 
@@ -67,6 +69,10 @@ try {
 } catch (Throwable $galat) {
     error_log((string) $galat);
     http_response_code(500);
+    if (Permintaan::apakahApi()) {
+        Respons::jsonGalat('Terjadi gangguan pada server. Silakan coba lagi.', 500);
+        exit;
+    }
     // Halaman galat tidak boleh bergantung pada basis data atau sesi yang mungkin sedang bermasalah.
     Penampil::aturDataBersama($dataTampilanDasar);
     Penampil::tampilkan('galat/500', [

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Presentasi\Pengendali\PengendaliAdminPengajuan;
+use Presentasi\Pengendali\PengendaliApi;
 use Presentasi\Pengendali\PengendaliAutentikasi;
 use Presentasi\Pengendali\PengendaliPersetujuan;
 use Presentasi\Pengendali\PengendaliBeranda;
@@ -75,6 +76,9 @@ return static function (Penghubung $penghubung): void {
     $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/proses', PengendaliAdminPengajuan::class, 'proses', $adminPost);
     $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/selesai', PengendaliAdminPengajuan::class, 'selesai', $adminPost);
     $penghubung->daftarkan('POST', '/admin/pengajuan/{id}/tolak', PengendaliAdminPengajuan::class, 'tolak', $adminPost);
+
+    // API JSON untuk JavaScript (polling)
+    $penghubung->daftarkan('GET', '/api/pengajuan/{id}/status', PengendaliApi::class, 'statusPengajuan', $masuk);
 
     // Persetujuan oleh Dosen penyetuju
     $dosen = ['masuk', 'peran:dosen'];

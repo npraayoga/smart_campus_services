@@ -17,7 +17,9 @@ use Aplikasi\KasusPenggunaan\Pengajuan\AjukanLayanan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDaftarPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilDetailPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\AmbilLampiranUntukUnduh;
+use Aplikasi\KasusPenggunaan\Pengajuan\AmbilStatusPengajuan;
 use Aplikasi\KasusPenggunaan\Pengajuan\BatalkanPengajuan;
+use Presentasi\Pengendali\PengendaliApi;
 use Aplikasi\KasusPenggunaan\Pengajuan\DisposisikanKeDosen;
 use Aplikasi\KasusPenggunaan\Pengajuan\PenerapPerubahanStatus;
 use Aplikasi\KasusPenggunaan\Pengajuan\ProsesPengajuan;
@@ -181,6 +183,11 @@ final class Wadah
                 new TolakPengajuan($this->repositoriPengajuan(), $this->penerapPerubahanStatus()),
                 new PenjalanAksiPengajuan($this->pengendaliGalat()),
             ),
+            PengendaliApi::class => new PengendaliApi(
+                $this->penggunaSaatIni(),
+                new AmbilStatusPengajuan($this->repositoriPengajuan(), $this->repositoriRiwayatStatus()),
+                $this->pengendaliGalat(),
+            ),
             PengendaliPersetujuan::class => new PengendaliPersetujuan(
                 $this->penggunaSaatIni(),
                 new AmbilDaftarPengajuan($this->repositoriPengajuan()),
@@ -198,7 +205,7 @@ final class Wadah
 
         return match ($nama) {
             'csrf' => new PerantaraCsrf($this->tokenCsrf(), $this->pengendaliGalat()),
-            'masuk' => new PerantaraAutentikasi($this->penggunaSaatIni(), new LogoutPengguna($this->pengelolaSesi())),
+            'masuk' => new PerantaraAutentikasi($this->penggunaSaatIni(), new LogoutPengguna($this->pengelolaSesi()), $this->pengendaliGalat()),
             'tamu' => new PerantaraTamu($this->penggunaSaatIni()),
             'peran' => new PerantaraOtorisasi($this->penggunaSaatIni(), explode(',', $argumen), $this->pengendaliGalat()),
             default => throw new InvalidArgumentException("Perantara tidak dikenal: {$nama}"),

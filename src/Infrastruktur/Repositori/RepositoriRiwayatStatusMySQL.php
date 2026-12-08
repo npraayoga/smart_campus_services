@@ -33,6 +33,14 @@ final class RepositoriRiwayatStatusMySQL implements RepositoriRiwayatStatus
         return (int) $pdo->lastInsertId();
     }
 
+    public function ambilIdTerakhir(int $pengajuanId): int
+    {
+        $pernyataan = $this->koneksi->ambilPdo()->prepare('SELECT COALESCE(MAX(id), 0) FROM riwayat_status WHERE pengajuan_id = :pengajuan_id');
+        $pernyataan->execute(['pengajuan_id' => $pengajuanId]);
+
+        return (int) $pernyataan->fetchColumn();
+    }
+
     public function ambilBerdasarkanPengajuan(int $pengajuanId): array
     {
         $pernyataan = $this->koneksi->ambilPdo()->prepare(
