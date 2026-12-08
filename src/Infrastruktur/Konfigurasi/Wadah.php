@@ -89,7 +89,6 @@ use Infrastruktur\Repositori\RepositoriPenggunaMySQL;
 use InvalidArgumentException;
 use Presentasi\Pengendali\PengendaliAutentikasi;
 use Presentasi\Pengendali\PengendaliBeranda;
-use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Pengendali\PengendaliDashboard;
 use Presentasi\Pengendali\PengendaliGalat;
 use Presentasi\Pengendali\PengendaliPengguna;
@@ -138,7 +137,6 @@ final class Wadah
     {
         return match ($namaClass) {
             PengendaliBeranda::class => new PengendaliBeranda($this->penggunaSaatIni()),
-            PengendaliContoh::class => new PengendaliContoh(),
             PengendaliGalat::class => $this->pengendaliGalat(),
             PengendaliAutentikasi::class => new PengendaliAutentikasi(
                 new LoginPengguna(

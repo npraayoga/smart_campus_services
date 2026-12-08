@@ -67,7 +67,8 @@ img, svg { max-width: 100%; }
   left: var(--jarak-3);
   top: -100px;
   z-index: 100;
-  padding: var(--jarak-2) var(--jarak-4);
+  display: inline-flex; align-items: center; min-height: var(--tinggi-kontrol);
+  padding: 0 var(--jarak-4);
   background: var(--warna-permukaan);
   border-radius: var(--radius-kontrol);
   box-shadow: var(--bayangan-melayang);

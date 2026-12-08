@@ -10,9 +10,11 @@
   background: var(--warna-permukaan);
   border-right: 1px solid var(--warna-garis);
   transform: translateX(-100%);
-  transition: transform var(--transisi);
+  /* Tersembunyi sepenuhnya (termasuk dari tombol Tab) saat laci tertutup; terlihat seketika saat dibuka. */
+  visibility: hidden;
+  transition: transform var(--transisi), visibility 0s linear var(--transisi);
 }
-.sidebar.terbuka { transform: none; box-shadow: var(--bayangan-melayang); }
+.sidebar.terbuka { transform: none; visibility: visible; transition-delay: 0s; box-shadow: var(--bayangan-melayang); }
 
 .sidebar-latar { position: fixed; inset: 0; z-index: 50; background: rgba(42, 37, 40, .45); }
 
@@ -100,7 +102,7 @@
 .grid-dua { display: grid; gap: var(--jarak-4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 
 @media (min-width: 1024px) {
-  .sidebar { transform: none; }
+  .sidebar { transform: none; visibility: visible; }
   .sidebar.terbuka { box-shadow: none; }
   .sidebar-latar, .tombol-menu { display: none !important; }
   .area-utama { margin-left: var(--lebar-sidebar); }

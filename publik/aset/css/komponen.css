@@ -141,6 +141,7 @@
   .tabel-responsif, .tabel-responsif tbody, .tabel-responsif tr, .tabel-responsif td { display: block; width: 100%; }
   .tabel-responsif tr { border: 1px solid var(--warna-garis); border-radius: var(--radius-kartu); padding: var(--jarak-2) 0; margin-bottom: var(--jarak-3); background: var(--warna-permukaan); }
   .tabel-responsif td { border: 0; display: flex; justify-content: space-between; gap: var(--jarak-4); padding: var(--jarak-2) var(--jarak-4); text-align: right; }
+  .tabel-responsif td a { display: inline-flex; align-items: center; min-height: var(--tinggi-kontrol); }
   .tabel-responsif td::before { content: attr(data-label); font-size: 14px; font-weight: 600; color: var(--warna-teks-redup); text-align: left; }
 }
 

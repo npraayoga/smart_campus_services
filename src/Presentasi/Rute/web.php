@@ -10,7 +10,6 @@ use Presentasi\Pengendali\PengendaliLaporan;
 use Presentasi\Pengendali\PengendaliPersetujuan;
 use Presentasi\Pengendali\PengendaliStatistik;
 use Presentasi\Pengendali\PengendaliBeranda;
-use Presentasi\Pengendali\PengendaliContoh;
 use Presentasi\Pengendali\PengendaliDashboard;
 use Presentasi\Pengendali\PengendaliJenisLayanan;
 use Presentasi\Pengendali\PengendaliPengajuan;
@@ -31,7 +30,6 @@ return static function (Penghubung $penghubung): void {
     $adminPost = ['csrf', 'masuk', 'peran:admin'];
 
     $penghubung->daftarkan('GET', '/', PengendaliBeranda::class, 'arahkan');
-    $penghubung->daftarkan('GET', '/contoh-komponen', PengendaliContoh::class, 'tampilkan');
 
     // Autentikasi
     $penghubung->daftarkan('GET', '/masuk', PengendaliAutentikasi::class, 'formMasuk', $tamu);
